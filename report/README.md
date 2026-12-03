@@ -242,4 +242,4 @@ Sieć ucząca się samego u przy tym horyzoncie (T = 10) dawała w eksperymentac
 
 ## Prezentacje
 
-Slajdy z każdej prezentacji trafiają do `prezentacje/RRRR-MM-DD_zadN/`. Wykresy bierzemy z `results/figures/`, żeby zawsze dało się je odtworzyć komendą `uv run reproduce`.
+Wszystkie slajdy są w jednym pliku [`presentation.pptx`](../presentation.pptx) w katalogu głównym repo. Przed każdą prezentacją dopisujemy do niego slajdy z raportem z kolejnego zadania. Wykresy bierzemy z `results/figures/`, żeby zawsze dało się je odtworzyć komendą `uv run reproduce`.

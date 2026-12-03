@@ -54,7 +54,8 @@ data/processed/       zbiory do uczenia surogatów (odtwarzane, poza gitem)
 results/figures/      wykresy (w gicie)
 results/tables/       tabele CSV (w gicie)
 results/models/       wytrenowane sieci (poza gitem)
-report/               opis projektu (README), prezentacje, notatki z literatury
+report/               opis projektu (README), notatki z literatury
+presentation.pptx     slajdy ze wszystkich prezentacji, w jednym pliku
 ```
 
 ## Biblioteki
