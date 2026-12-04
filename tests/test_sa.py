@@ -39,3 +39,20 @@ def test_simple_model_with_nominal_inputs_matches_base(model):
     base = sa.run(model, full, n_jobs=1)
     simple = sa.run(model, full[:, [1, 2, 3, 4]], names=["rho", "beta", "r", "s"], n_jobs=1)
     assert np.allclose(base["M_in"], simple["M_in"])
+
+
+def test_cache_requires_same_model_and_samples(tmp_path, monkeypatch):
+    calls = []
+
+    def run(model, samples):
+        calls.append(model)
+        return {"M_T": samples[:, 0].copy()}
+
+    monkeypatch.setattr(sa, "run", run)
+    # Stary plik bez informacji o parametrach nie potwierdza zgodności próby.
+    np.savez(tmp_path / "zad4_02_sobol_pde.npz", M_T=[-1.])
+    samples = np.array([[0.5], [0.75]])
+    for model, x in [("pde", samples), ("pde", samples.copy()), ("ode", samples), ("pde", samples[::-1])]:
+        result = sa.cached_run(model, x, tmp_path)
+        np.testing.assert_equal(result["M_T"], x[:, 0])
+    assert calls == ["pde", "ode", "pde"]

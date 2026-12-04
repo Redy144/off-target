@@ -197,6 +197,8 @@ Gdy c ≈ 1 (pole pokrywa guz), ODE_1 dobrze oddaje spadek masy. Gdy część gu
 
 Dla γ → ∞ ODE_2 redukuje się do ODE_1, a dla c = 1 i M_out(0) = 0 oba modele są tożsame (sprawdzone testami). ODE_2 odtwarza odrost z nienapromienionego marginesu, którego ODE_1 w ogóle nie widzi.
 
+Przy przesuniętym polu zwiększenie D z 0 do 3 podnosi minimalną masę w PDE z 5,76 do 6,60. W ODE₂ minimum spada z 9,69 do 0,99. Zależność γ = 1,2·D opisuje wymianę między dwoma przedziałami, ale daje dla tej geometrii przeciwny kierunek zmiany minimum.
+
 **Ręczny dobór parametrów** (notatnik `zad3_01c_ode_porownanie`, #20). Bez optymalizatora: c = c₀ = ∫R·u₀ dx / ∫u₀ dx, K_eff przeglądany ręcznie po {25, 30, 35}, γ₀ po {0,4, 0,8, 1,2, 1,6}; do porównań K_eff = 30 i γ = 1,2·D.
 
 | Scenariusz | M_min: PDE / ODE_1 / ODE_2 | Czas do odrostu: PDE / ODE_1 / ODE_2 | Błąd L2 M(t): ODE_1 / ODE_2 |

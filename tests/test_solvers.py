@@ -203,3 +203,17 @@ def test_bc_irrelevant_far_from_boundary(method):
     un = simulate(Params(beta=1.0, r=4.0), sch, x, t, method=method)
     ud = simulate(Params(beta=1.0, r=4.0), sch, x, t, method=method, bc="dirichlet")
     assert np.max(np.abs(un - ud)) < 1e-8
+
+
+@pytest.mark.parametrize("times", [(1., 1., 1.), (0.99, 1., 1.01)])
+def test_rk4_overlapping_strong_fractions(times):
+    x, _ = grid(40., 40)
+    t = np.linspace(0., 2., 41)
+    params = Params(D=1., rho=1., beta=100.)
+    schedule = Schedule(times=times)
+    u = simulate(params, schedule, x, t, method="rk4")
+    assert np.isfinite(u).all()
+    assert u.min() >= -1e-12
+    assert u.max() <= params.K + 1e-12
+    reference = simulate(params, schedule, x, t, method="rk4", dt_max=0.00015)
+    np.testing.assert_allclose(u, reference, atol=1e-5, rtol=1e-4)

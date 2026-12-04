@@ -77,7 +77,13 @@ def stable_dt(dx: float, D: float, schedule: Schedule, safety: float = 0.4, dt_c
     if schedule.times:
         dt = min(dt, schedule.width / 5)
         if beta > 0:
-            dt = min(dt, 2.0 * schedule.width * np.sqrt(np.pi) / beta)
+            # W obszarze najbliższym frakcji i odległość od frakcji j
+            # jest co najmniej połową odległości między ich środkami.
+            centers = np.asarray(schedule.times)
+            overlap = max(np.exp(-((centers - ti) / (2 * schedule.width)) ** 2).sum()
+                          for ti in centers)
+            peak_kill = beta * overlap / (schedule.width * np.sqrt(np.pi))
+            dt = min(dt, 2.0 / peak_kill, 2.7 / (4 * D / dx**2 + rho + peak_kill))
     if rho > 0:
         dt = min(dt, 2.0 / rho)
     return dt

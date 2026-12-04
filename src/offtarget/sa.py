@@ -1,3 +1,7 @@
+import hashlib
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 import numpy as np
 from joblib import Parallel, delayed
 
@@ -124,3 +128,27 @@ def run(model, X_samples, names=NAMES, fixed=None, n_jobs=-1):
 
 def relative_l2(a, b):
     return np.linalg.norm(a - b, axis=-1) / np.linalg.norm(b, axis=-1)
+
+
+def cached_run(model, samples, directory):
+    """Wyniki dla konkretnych próbek i wersji implementacji modelu."""
+    digest = hashlib.sha256()
+    for module in ("sa", "model", "solvers", "ode", "observables"):
+        digest.update(Path(__file__).with_name(f"{module}.py").read_bytes())
+    samples = np.ascontiguousarray(samples, dtype="<f8")
+    digest.update(str(samples.shape).encode())
+    digest.update(samples.tobytes())
+    path = directory / f"zad4_02_sobol_{model}_{digest.hexdigest()}.npz"
+    if path.exists():
+        with np.load(path) as cached:
+            return dict(cached)
+    result = run(model, samples)
+    # Czytelnicy zobaczą plik dopiero po zakończeniu pełnego zapisu.
+    with NamedTemporaryFile(dir=directory, suffix=".npz", delete=False) as tmp:
+        temp_path = Path(tmp.name)
+    try:
+        np.savez_compressed(temp_path, **result)
+        temp_path.replace(path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+    return result
