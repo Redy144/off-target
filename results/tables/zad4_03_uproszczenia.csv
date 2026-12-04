@@ -5,3 +5,7 @@ pde,simple,interval,0.027,0.027,0.2877,0.2159,0.1463,0.0082
 pde,simple_015,interval,0.027,0.027,0.2877,0.2159,0.1463,0.0082
 ode,simple,-,0.0,0.4314,0.0,0.0,0.0,0.0
 ode,simple_015,interval,0.0677,0.4339,0.4432,0.2023,0.2666,0.0032
+pde,bez_n,"interval, n_fractions",0.0864,0.0864,1.5729,0.2191,0.3042,0.0353
+pde,bez_n_D,"interval, n_fractions, D",0.1856,0.1856,6.7469,0.3448,0.5794,0.0514
+ode,bez_n,"interval, n_fractions",0.1848,0.44,1.7405,0.263,0.6242,0.0068
+ode,bez_n_D,"interval, n_fractions, D",0.2811,0.3968,2.573,0.7525,1.0074,0.0148
