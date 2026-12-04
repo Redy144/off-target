@@ -1,0 +1,9 @@
+model,wyjscie,spearman,top3_Morris,top3_Sobol
+ode,M_T,0.857,"r, rho, beta","rho, r, beta"
+ode,M_min,0.964,"r, beta, rho","r, beta, s"
+ode,outside_T,0.964,"r, s, D","r, s, D"
+ode,t_regrowth,0.964,"r, rho, beta","r, rho, s"
+pde,M_T,0.964,"rho, D, r","rho, D, r"
+pde,M_min,1.0,"r, beta, rho","r, beta, rho"
+pde,outside_T,0.893,"r, beta, rho","r, beta, n_fractions"
+pde,t_regrowth,0.964,"rho, r, beta","r, rho, beta"
