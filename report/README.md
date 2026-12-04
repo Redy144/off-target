@@ -210,16 +210,16 @@ Na mapie (r, s) (18 × 18, r ∈ [1, 24], s ∈ [0, 15], β = 1,5) w strefie pe�
 
 ![Mapa błędu ODE_1 i ODE_2 w płaszczyźnie (r, s)](../results/figures/zad3_01c_ode_mapa.png)
 
-**Sieć rezerwuarowa.** ESN uczymy na siedmiu harmonogramach z PDE. Dwa dodatkowe harmonogramy służą do wyboru hiperparametrów. W testach A, B i D sieć dostaje pomiary do t = 0,5, następnie przewiduje masę w pętli zamkniętej. W C korzysta z danych do t = 5,5. Błąd liczymy od pierwszej samodzielnej predykcji.
+**Sieć rezerwuarowa.** ESN uczy się przewidywać masę z trajektorii ODE₂ na siedmiu harmonogramach. Dwa osobne harmonogramy ODE₂ służą do wyboru hiperparametrów. W próbach A, B i D oceniamy kroki po t = 0,5, a w C po t = 5,5.
 
-| Próba | Błąd masy ESN względem PDE | Błąd ODE₂ względem PDE |
+| Próba | Błąd ESN względem ODE₂ | Błąd ESN względem PDE |
 | --- | ---: | ---: |
-| A · nowy harmonogram regularny | 5,68% | 23,00% |
-| B · nowy kurs z przerwą | 6,13% | 25,87% |
-| C · ekstrapolacja po t = 5,5 | 2,81% | 23,25% |
-| D · nowa geometria i harmonogram | 29,38% | 26,24% |
+| A · nowy harmonogram regularny | 2,73% | 21,26% |
+| B · kurs z przerwą | 1,66% | 26,61% |
+| C · ekstrapolacja w czasie | 0,41% | 22,79% |
+| D · nowe pole i harmonogram | 6,66% | 24,48% |
 
-W C odrost nastąpił przed okresem prognozy. Przy pięciu dodatkowych ziarnach błąd ekstrapolacji wynosił od 2,9% do 37,1%. Test D pokazuje ograniczenie wejść ESN. Sieć obserwuje masę i dawkę, podczas gdy ODE₂ uwzględnia położenie wiązki w obliczeniu początkowej masy w polu.
+Sieć dobrze odtwarza masę modelu uczącego na obu nowych harmonogramach. Większy błąd względem PDE jest zgodny z różnicą między dynamiką surogatu a pełnym modelem przestrzennym.
 
 ![ESN, ODE₂ i PDE na harmonogramach testowych](../results/figures/zad3_02_esn_porownanie.png)
 
