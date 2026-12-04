@@ -40,7 +40,7 @@ Liczymy w 1D, w jednostkach bezwymiarowych: czas w 1/ρ, długość w √(D/ρ),
 | s | przesunięcie pola względem guza | odrost po stronie, której pole nie objęło |
 | U(t) | liczba i odstęp frakcji | granica między zanikiem a częściową odpowiedzią |
 
-**Co mierzymy:** masę guza M(t) = ∫u dx, najmniejszą masę po leczeniu, czas do odrostu i położenie frontów.
+**Co mierzymy:** masę guza M(t) = ∫u dx, najmniejszą masę w obserwowanym przebiegu, czas do odrostu i położenie frontów.
 
 ### Jednostki i zakresy parametrów
 
@@ -137,9 +137,9 @@ Na razie syntetyczne: z naszego solvera, w kilku chwilach i z szumem, tak jak ko
 | Data | Zadanie | Stan |
 | --- | --- | --- |
 | 23.10 | 1. Literatura, model PDE i jego zachowanie | zrobione |
-| 6.11 | 2. Solvery i rozdzielczości, skrajne parametry, warunki brzegowe, uproszczenia członów | zrobione: dwa solvery, dwa modele dawki, tabela błąd a czas, scenariusze (niżej); warunki brzegowe, skrajne parametry, uproszczenia członów, mapa niedopasowania i generator danych mają kod, testy i wyniki w `results/` (notatniki `zad2_02_warunki`–`zad2_06_mapa`), opis wyników dopiszemy w osobnej sekcji |
-| 20.11 | 3. Surogat ODE dla masy guza i sieć rezerwuarowa | zrobione: ODE_1, ODE_2 z ręcznym doborem parametrów, ESN i opcjonalnie POD–Galerkin (niżej); brak jeszcze slajdów z prezentacji (#23) |
-| 4.12 | 4. Analiza wrażliwości (Morris, Sobol), modele uproszczone; 5. asymilacja danych (ABC, 4D-Var) | do zrobienia |
+| 6.11 | 2. Solvery i rozdzielczości, skrajne parametry, warunki brzegowe, uproszczenia członów | zrobione: dwa solvery, dwa modele dawki, tabela błąd a czas, scenariusze (niżej); warunki brzegowe, skrajne parametry, uproszczenia członów, mapa niedopasowania i generator danych mają kod, testy i wyniki w `results/` (notatniki `zad2_02_warunki`–`zad2_06_mapa`) |
+| 20.11 | 3. Surogat ODE dla masy guza i sieć rezerwuarowa | zrobione: ODE_1, ODE_2 z ręcznym doborem parametrów, ESN i opcjonalnie POD–Galerkin (niżej) |
+| 4.12 | 4. Analiza wrażliwości (Morris, Sobol), modele uproszczone; 5. asymilacja danych (ABC, 3D-Var, 4D-Var) | obliczenia wykonane, wyniki poniżej |
 | 18.12 | 6. NODE i UDE na modelu ODE | do zrobienia |
 | 15.01 | 7–8. PINN, supermodel z modeli ODE, SuperNet z PINN-ów, porównanie wszystkich modeli | w toku: PINN z terapią odtwarza trzy scenariusze z błędem 1–3% (niżej) |
 
@@ -148,9 +148,9 @@ Na razie syntetyczne: z naszego solvera, w kilku chwilach i z szumem, tak jak ko
 **Solvery** (`src/offtarget/solvers.py`, notatnik `zad2_01_rozdzielczosc`):
 
 - **A, RK4:** różnice centralne w x i jawny RK4. Krok czasu ogranicza warunek stabilności dyfuzji Δt ≤ 0,4·Δx²/D.
-- **B, Crank-Nicolson:** rozszczepienie Stranga, czyli pół kroku reakcji, krok dyfuzji schematem Cranka-Nicolsona i pół kroku reakcji. Reakcja i dawka są liczone dokładnie w każdym węźle, więc krok czasu jest dowolny.
+- **B, Crank-Nicolson:** rozszczepienie Stranga, czyli pół kroku reakcji, krok dyfuzji schematem Cranka-Nicolsona i pół kroku reakcji. Całkę dawki liczymy analitycznie, a reakcję rozwiązujemy dla średniego natężenia w podkroku. Krok czasu dobieramy na podstawie błędu rozszczepienia.
 - Oba mają rząd zbieżności 2 w Δx i zbiegają do tego samego rozwiązania.
-- Przy tej samej dokładności B jest ok. 16 razy szybszy (Δx = 0,05: 0,05 s wobec 0,76 s).
+- Przy Δx = 0,05 oba solvery mają względny błąd masy poniżej 0,005%. W zapisanym pomiarze CN potrzebował 0,069 s, a RK4 0,97 s.
 - Przy Δt = 0,1 B liczy w kilka milisekund z błędem masy ok. 10⁻³. To wystarczy do przeglądów parametrów.
 
 ![Zbieżność i błąd a czas obliczeń](../results/figures/zad2_01_blad_czas.png)
@@ -173,6 +173,8 @@ Pole za wąskie daje odrost z obu brzegów, pole przesunięte z nienapromienione
 ![Masa guza dla czterech planów](../results/figures/zad2_02_masa.png)
 
 ![Profile gęstości: pole za wąskie i przesunięte](../results/figures/zad2_02_profile.png)
+
+Na mapie 900 planów odrost oznacza powrót masy do M(0) po jej wcześniejszym spadku poniżej progu i po minimum przebiegu. Odrost wystąpił w 568 planach. W 142 masa nigdy nie spadła poniżej progu, a w 190 spadła i do T = 10 nie wróciła. Dla 568 odrostów mediana pokrycia wynosiła 0,024. Granica M(10) = M(0) opisuje stan końcowy, a czas powrotu do progu opisuje zdarzenie na trajektorii.
 
 ## Wyniki: Zadanie 3
 
@@ -204,23 +206,51 @@ Dla γ → ∞ ODE_2 redukuje się do ODE_1, a dla c = 1 i M_out(0) = 0 oba mode
 | pole za wąskie | 9,38 / 0,33 / 11,87 | 2,75 / 8,8 / 1,5 | 78% / 23% |
 | pole przesunięte | 6,08 / 0,03 / 7,90 | 5,45 / brak / 5,3 | 90% / 23% |
 
-Na mapie (r, s) (18 × 18, r ∈ [1, 24], s ∈ [0, 15], β = 1,5) w strefie pełnego pokrycia oba modele mają błąd 18–23%, a w strefie niedopasowania ODE_2 wygrywa z ODE_1 pod względem trajektorii, M_min i czasu odrostu. Ograniczenia: stała pojemność K_eff nie oddaje liniowego poszerzania się fali Fishera (bez leczenia guz w PDE rośnie z 12 do 45,8), więc masa końcowa nasyca się za wcześnie; w wąskim pasie tuż pod przekątną mapy (r ≈ s + 8 … s + 12) błąd jest podwyższony, bo front dyfunduje poza pole jeszcze przed pierwszą frakcją, a c₀ tego nie zna. Dla „pole za wąskie” ODE_2 wypada gorzej na czasie odrostu (1,5 wobec 2,75).
+Na mapie (r, s) (18 × 18, r ∈ [1, 24], s ∈ [0, 15], β = 1,5) w strefie pełnego pokrycia oba modele mają błąd 18–23%, a w strefie niedopasowania ODE_2 zwykle lepiej odtwarza trajektorię masy. Ograniczenia: stała pojemność K_eff nie oddaje liniowego poszerzania się fali Fishera (bez leczenia guz w PDE rośnie z 12 do 45,8), więc masa końcowa nasyca się za wcześnie; w wąskim pasie tuż pod przekątną mapy (r ≈ s + 8 … s + 12) błąd jest podwyższony, bo front dyfunduje poza pole jeszcze przed pierwszą frakcją, a c₀ tego nie zna. Dla „pole za wąskie” ODE_2 wypada gorzej na czasie odrostu (1,5 wobec 2,75).
 
 ![Mapa błędu ODE_1 i ODE_2 w płaszczyźnie (r, s)](../results/figures/zad3_01c_ode_mapa.png)
 
-**Sieć rezerwuarowa** (ReservoirPy, notatnik `zad3_02_esn`, #21). ESN dostaje (M(t), całka U na kroku) i przewiduje M(t + Δt). Uczymy ją na 7 harmonogramach, a testujemy w pętli zamkniętej (własna predykcja wraca na wejście) na dwóch harmonogramach spoza treningu oraz w ekstrapolacji w czasie. Siatka hiperparametrów (units, sr, lr): najlepszy wynik daje rezerwuar 150–300 neuronów z sr 0,5–0,9; przy sr = 1,15 rośnie dryf.
+**Sieć rezerwuarowa.** ESN uczymy na siedmiu harmonogramach z PDE. Dwa dodatkowe harmonogramy służą do wyboru hiperparametrów. W testach A, B i D sieć dostaje pomiary do t = 0,5, następnie przewiduje masę w pętli zamkniętej. W C korzysta z danych do t = 5,5. Błąd liczymy od pierwszej samodzielnej predykcji.
 
-| Test | Błąd L2: ESN vs ODE_2 | ODE_2 vs PDE | ESN vs PDE | Czas do odrostu: PDE / ODE_2 / ESN |
-| --- | --- | --- | --- | --- |
-| A: nowy harmonogram regularny | 2,7% | 22,7% | 21,0% | 5,45 / 5,3 / 5,4 |
-| B: kurs dzielony z przerwą | 1,6% | 25,5% | 26,2% | 5,65 / 3,0 / 3,0 |
-| C: ekstrapolacja t > 5,5 | 0,4% | 23,2% | 22,8% | 5,45 / 5,3 / 5,3 |
+| Próba | Błąd masy ESN względem PDE | Błąd ODE₂ względem PDE |
+| --- | ---: | ---: |
+| A · nowy harmonogram regularny | 5,68% | 23,00% |
+| B · nowy kurs z przerwą | 6,13% | 25,87% |
+| C · ekstrapolacja po t = 5,5 | 2,81% | 23,25% |
+| D · nowa geometria i harmonogram | 29,38% | 26,24% |
 
-**Uwaga:** ESN uczy się na trajektoriach ODE_2, a nie na danych z solvera PDE, więc odtwarza ODE_2 z błędem kilku procent, ale błąd względem PDE odziedziczyła po ODE_2 (21–26%). Sieć uczona wprost na PDE nie jest jeszcze zrobiona.
+W C odrost nastąpił przed okresem prognozy. Przy pięciu dodatkowych ziarnach błąd ekstrapolacji wynosił od 2,9% do 37,1%. Test D pokazuje ograniczenie wejść ESN. Sieć obserwuje masę i dawkę, podczas gdy ODE₂ uwzględnia położenie wiązki w obliczeniu początkowej masy w polu.
 
-![ESN, ODE_2 i PDE: nowe harmonogramy i ekstrapolacja](../results/figures/zad3_02_esn_porownanie.png)
+![ESN, ODE₂ i PDE na harmonogramach testowych](../results/figures/zad3_02_esn_porownanie.png)
 
-**Opcjonalnie: POD–Galerkin** (`src/offtarget/pod.py`, notatnik `zad3_03_pod_galerkin`, #22). Baza POD z migawek PDE (4 scenariusze × 201 chwil), rzut Galerkina daje układ k równań ODE o strukturze liniowo-kwadratowej. Według notatnika 99% energii migawek mieści się w 5 modach, 99,9% w 9, a 99,99% w 12. Z bazą własną dla scenariusza błąd M(t) spada poniżej 1% dla k ≈ 8–12, ale zbieżność nie jest monotoniczna: dla małych k układ potrafi „wybuchnąć” (np. k = 3 dla pola za wąskiego), bo oscylacje û < 0 wzmacnia człon kwadratowy. Baza wspólna jest mniej stabilna, a dla geometrii wiązki spoza zbioru uczącego Galerkin najczęściej wybucha, choć sam rzut pola na bazę daje 2–4% błędu przy k = 20 (tabele `zad3_03_pod_galerkin*.csv`). Model zredukowany nie przenosi się więc wiarygodnie na inne R(x) bez stabilizacji.
+**Opcjonalnie: POD–Galerkin** (`src/offtarget/pod.py`, notatnik `zad3_03_pod_galerkin`, #22). Baza POD z migawek PDE (4 scenariusze × 201 chwil), rzut Galerkina daje układ k równań ODE o strukturze liniowo-kwadratowej. Według notatnika 99% energii migawek mieści się w 5 modach, 99,9% w 9, a 99,99% w 12. Z bazą własną dla scenariusza błąd M(t) spada poniżej 1% dla k ≈ 8–12, ale zbieżność nie jest monotoniczna: dla małych k układ potrafi „wybuchnąć” (np. k = 3 dla pola za wąskiego), bo oscylacje û < 0 wzmacnia człon kwadratowy. Baza wspólna jest mniej stabilna, a dla geometrii wiązki spoza zbioru uczącego Galerkin najczęściej wybucha, choć sam rzut pola na bazę daje 1,2–3,8% błędu przy k = 20 (tabele `zad3_03_pod_galerkin*.csv`). Model zredukowany nie przenosi się więc wiarygodnie na inne R(x) bez stabilizacji.
+
+## Wyniki zadania 4
+
+Dla ustalonych zakresów symulacyjnych obie metody wskazują tempo wzrostu ρ jako główny czynnik końcowej masy w PDE. Po nim występują D i promień pola r. Dla minimum masy obie wskazują przede wszystkim r, następnie β. W próbie Morrisa największą średnią zmienność względną spośród trzech trajektorii miała masa w polu w PDE (CV 1,16) oraz masa poza polem w ODE₂ (CV 1,16). Dla całej trajektorii masy główny uogólniony indeks całkowity Sobola wyniósł 0,63 dla ρ w PDE i 0,44 dla r w ODE₂.
+
+Czas odrostu ma horyzont T = 10. Dla indeksów czasu brak zdarzenia kodujemy jako T. Osobno zapisujemy powrót, brak spadku i spadek bez powrotu w tabeli `zad4_02_odpowiedz.csv`. Przy progu indeksów 0,05 możemy ustalić odstęp między frakcjami w PDE. W 1000 niezależnych próbach daje to średnio 2,7% względnego błędu masy. W ODE₂ wszystkie parametry przekraczają próg dla co najmniej jednego wyjścia. Przy progu 0,15 można ustalić odstęp, co kosztuje 6,8% średniego błędu względem pełnego ODE₂.
+
+## Wyniki zadania 5
+
+Porównujemy dwie metody z polecenia, ABC z odrzucaniem i cykliczne 3D-Var, oraz dodatkowo 4D-Var z silnym więzem. Znany harmonogram ustala odstęp między frakcjami w modelu. Szacujemy D, ρ, β i początkowy promień. 3D-Var aktualizuje bieżący stan i parametry po każdym pomiarze. 4D-Var szuka parametrów jednej trajektorii dla całego okna. Wspólne granice parametrów obowiązują wszystkie metody. W ABC i 4D-Var tło jest normalne w log-parametrach, ograniczone do tych granic. W 3D-Var kowariancję stanu i parametrów przybliżamy w czterech kierunkach perturbacji modelu nominalnego.
+
+Zaszumione migawki przestrzenne mają stałe odchylenie 0,05. Dla masy generujemy szum względny 5% i przy ważeniu reszt przybliżamy jego odchylenie przez 5% obserwowanej masy. Dla predykcji w przód dopasowanie wykorzystuje obserwacje z [0, 3], a ocena czyste dane z (3, 10]. Przy rekonstrukcji wcześniejszej trajektorii dopasowanie korzysta z [5, 10], a ocena z [0, 5). To jeden syntetyczny guz i jedna realizacja szumu. Prawda i dopasowywany PDE korzystają z tego samego solvera i znanego planu.
+
+Eksperyment czasowy zapisuje jakość prognoz gotowych po 2, 4 i 8 sekundach dla 3, 5 i 10 pomiarów. Każdy pomiar obejmuje przygotowanie danej metody, wywołania solvera i wyliczenie prognozy. Osobne zestawienie z limitami 30, 300 i 3000 symulacji służy do porównań niezależnych od szybkości komputera. Przy pięciu migawkach pola i limicie 3000 wywołań względny błąd prognozy w przód wyniósł 3,91% dla ABC i 1,33% dla 4D-Var. Obserwacja samej masy dała odpowiednio 4,40% i 3,80% dla PDE, a zastosowanie ODE₂ dało 36,36% i 35,14%.
+
+W pomiarze z pięcioma obserwacjami i limitem 8 sekund otrzymaliśmy następujące względne błędy masy poza oknem. Procenty dotyczą jednej realizacji eksperymentu.
+
+| Model i pomiar | Kierunek | ABC | 3D-Var | 4D-Var |
+| --- | --- | ---: | ---: | ---: |
+| PDE, migawki pola | w przód | 17,31% | 20,39% | 1,33% |
+| PDE, migawki pola | w tył | 3,80% | 94,88% | 1,68% |
+| PDE, masa | w przód | 22,23% | 9,62% | 3,80% |
+| PDE, masa | w tył | 5,05% | 45,13% | 4,55% |
+| ODE₂, masa | w przód | 37,85% | 34,76% | 35,14% |
+| ODE₂, masa | w tył | 30,25% | 131,82% | 45,43% |
+
+Przy pomiarach pola 4D-Var najlepiej odtworzył przeszłość i przyszłość w tym scenariuszu. W cyklicznym 3D-Var prognostyczna korekta ostatniego stanu pomaga w przód, ale rekonstrukcja wcześniejszych chwil opiera się wyłącznie na końcowym oszacowaniu parametrów. Przy samej masie i ODE₂ żadna z metod nie usunęła błędu surogatu. Pełne wyniki dla wszystkich okien i budżetów zawiera tabela `zad5_05_czas.csv`.
 
 ## Wyniki wstępne: Zadanie 7
 

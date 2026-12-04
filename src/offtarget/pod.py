@@ -11,6 +11,7 @@ Metoda (Holmes, Lumley, Berkooz 1996, rozdz. 3–4; Rowley 2005, sekcje 2–3):
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -80,7 +81,7 @@ class PODBasis:
             return np.ones_like(s2)
         return np.cumsum(s2) / total
 
-    def truncate(self, k: int) -> "PODBasis":
+    def truncate(self, k: int) -> PODBasis:
         """Zwraca tę samą bazę obciętą do pierwszych k modów."""
         if not (1 <= k <= self.n_modes):
             raise ValueError(f"k musi należeć do [1, {self.n_modes}], otrzymano {k}.")
@@ -232,7 +233,7 @@ def simulate_pod_galerkin(
     a_curr = b.project(u0)
     a_out[0] = a_curr
 
-    for seg_start, seg_end in zip(segments[:-1], segments[1:]):
+    for seg_start, seg_end in pairwise(segments):
         mask = (t > seg_start) & (t <= seg_end)
         t_eval = t[mask]
         mid = 0.5 * (seg_start + seg_end)
@@ -244,7 +245,7 @@ def simulate_pod_galerkin(
             (seg_start, seg_end),
             a_curr,
             method="RK45",
-            t_eval=t_eval if len(t_eval) else None,
+            t_eval=np.union1d(t_eval, [seg_end]),
             events=blowup_event,
             max_step=max_step,
             rtol=rtol,
@@ -261,7 +262,7 @@ def simulate_pod_galerkin(
                 f"Integracja POD–Galerkin (k={b.n_modes}) nie powiodła się: {sol.message}"
             )
         if len(t_eval):
-            a_out[mask] = sol.y.T
+            a_out[mask] = sol.y[:, :len(t_eval)].T
         a_curr = sol.y[:, -1]
 
     u_hat = b.reconstruct(a_out)

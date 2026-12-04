@@ -17,12 +17,13 @@
    redukuje się dokładnie do ODE_1; przy c = 1 i M_out(0) = 0 oba modele są tożsame.
 """
 from dataclasses import asdict, dataclass
+from itertools import pairwise
 
 import numpy as np
 
 from .model import NO_TREATMENT, Params, Schedule, beam
 from .observables import tumor_mass
-from .solvers import DOSES, reaction_exact
+from .solvers import DOSES, _jump_times, reaction_exact
 
 
 @dataclass(frozen=True)
@@ -76,7 +77,7 @@ def _substeps(t0: float, t1: float, schedule: Schedule, dt_max: float) -> np.nda
                 nodes.extend(np.linspace(a, b, n + 1).tolist())
     pts = np.unique(np.asarray(nodes, dtype=float))
     refined = [pts[0]]
-    for a, b in zip(pts[:-1], pts[1:]):
+    for a, b in pairwise(pts):
         if b - a > dt_max:
             n = int(np.ceil((b - a) / dt_max))
             refined.extend(np.linspace(a, b, n + 1)[1:].tolist())
@@ -108,11 +109,10 @@ def simulate_ode1(
     out[0] = M
 
     if dose == "jump":
-        ftimes = sorted(schedule.times)
-        eps = 1e-12
+        ftimes = sorted(_jump_times(schedule, t).elements())
         for k in range(len(t) - 1):
             t0, t1 = float(t[k]), float(t[k + 1])
-            inside = [ti for ti in ftimes if (t0 < ti <= t1 + eps) or (k == 0 and abs(ti - t0) <= eps)]
+            inside = [ti for ti in ftimes if t0 <= ti < t1]
             cur = t0
             for ti in inside:
                 ti_c = min(max(ti, cur), t1)
@@ -127,7 +127,7 @@ def simulate_ode1(
 
     for k in range(len(t) - 1):
         pts = _substeps(float(t[k]), float(t[k + 1]), schedule, dt_max)
-        for a, b in zip(pts[:-1], pts[1:]):
+        for a, b in pairwise(pts):
             dt = float(b - a)
             kill = params.beta * params.c * schedule.integral(float(a), float(b)) / dt
             M = float(reaction_exact(np.array([M]), dt, params.rho, params.K_eff, kill)[0])
@@ -172,7 +172,7 @@ def simulate_ode2(
 
     W trybie `dose="pulse"` stosuje rozszczepienie Stranga: pół kroku dokładnego
     wykładniczego zabijania w M_in, krok wzrostu i wymiany dyfuzyjnej, pół kroku zabijania.
-    W trybie `dose="jump"` aplikuje skok M_in <- M_in * exp(-beta) w chwilach frakcji.
+    W trybie `dose="jump"` aplikuje skok M_in <- M_in * exp(-beta) w chwilach frakcji. Zapis w chwili frakcji poprzedza skok.
     """
     if dose not in DOSES:
         raise ValueError(f"nieznany model dawki {dose!r}; dostępne: {DOSES}")
@@ -188,11 +188,10 @@ def simulate_ode2(
     m_in[0], m_out[0] = mi, mo
 
     if dose == "jump":
-        ftimes = sorted(schedule.times)
-        eps = 1e-12
+        ftimes = sorted(_jump_times(schedule, t).elements())
         for k in range(len(t) - 1):
             t0, t1 = float(t[k]), float(t[k + 1])
-            inside = [ti for ti in ftimes if (t0 < ti <= t1 + eps) or (k == 0 and abs(ti - t0) <= eps)]
+            inside = [ti for ti in ftimes if t0 <= ti < t1]
             cur = t0
             for ti in inside:
                 ti_c = min(max(ti, cur), t1)
@@ -207,7 +206,7 @@ def simulate_ode2(
 
     for k in range(len(t) - 1):
         pts = _substeps(float(t[k]), float(t[k + 1]), schedule, dt_max)
-        for a, b in zip(pts[:-1], pts[1:]):
+        for a, b in pairwise(pts):
             dt = float(b - a)
             dose_int = params.beta * schedule.integral(float(a), float(b))
             half_decay = float(np.exp(-0.5 * dose_int)) if dose_int > 0.0 else 1.0

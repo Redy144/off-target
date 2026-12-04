@@ -45,3 +45,12 @@ def test_coverage_works_along_last_axis():
     assert eta.shape == (3,)
     np.testing.assert_allclose(eta, [coverage(X, v, p) for v in u])
     assert np.isnan(eta[1])
+
+
+@pytest.mark.parametrize("mass, expected", [
+    ([1, 2, 3], np.nan), ([1, 0.6, 0.9], np.nan), ([1, 0.6, 1], 2),
+])
+def test_regrowth_requires_a_drop_and_return(mass, expected):
+    from offtarget.observables import time_to_regrowth
+
+    np.testing.assert_equal(time_to_regrowth(np.arange(3), np.array(mass)), expected)

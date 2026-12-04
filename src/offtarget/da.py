@@ -1,6 +1,7 @@
 import numpy as np
 from joblib import Parallel, delayed
 from scipy.optimize import least_squares
+from scipy.special import ndtr, ndtri
 
 from .model import Params, Schedule, initial_condition
 from .observables import tumor_mass
@@ -10,7 +11,6 @@ from .solvers import simulate
 
 NAMES = ("D", "rho", "beta", "R0")
 BOUNDS = {"D": (0.3, 3.0), "rho": (0.5, 2.0), "beta": (0.3, 2.0), "R0": (3.0, 9.0)}
-LOG = ("D", "rho")
 TRUTH = {"D": 1.5, "rho": 1.2, "beta": 0.8, "R0": 5.0}
 NOMINAL = {"D": float(np.sqrt(0.9)), "rho": 1.0, "beta": 1.15, "R0": 6.0}
 PLAN = {"r": 6.0, "s": 4.0, "n_fractions": 9, "interval": 0.45}
@@ -59,14 +59,12 @@ def from_theta(theta):
 
 
 def sample_prior(n, rng):
-    columns = []
-    for name in NAMES:
-        low, high = BOUNDS[name]
-        if name in LOG:
-            columns.append(np.exp(rng.uniform(np.log(low), np.log(high), n)))
-        else:
-            columns.append(rng.uniform(low, high, n))
-    return np.column_stack(columns)
+    """Wspólne tło ABC i Var: ograniczony rozkład normalny w log-parametrach."""
+    center = np.log(to_theta(NOMINAL))
+    low, high = np.log([BOUNDS[name] for name in NAMES]).T
+    cdf_low, cdf_high = (ndtr((limit - center) / BACKGROUND_STD) for limit in (low, high))
+    u = rng.uniform(cdf_low, cdf_high, size=(n, len(NAMES)))
+    return np.exp(center + BACKGROUND_STD * ndtri(u))
 
 
 def initial_state(R0):
@@ -117,7 +115,10 @@ def residuals(mass, field, obs, kind, index):
 
 
 def prior_runs(model, n, rng, n_jobs=-1):
-    thetas = sample_prior(n, rng)
+    return simulate_prior(model, sample_prior(n, rng), n_jobs)
+
+
+def simulate_prior(model, thetas, n_jobs=-1):
     runs = Parallel(n_jobs=n_jobs, batch_size=32)(delayed(forward_run)(model, t) for t in thetas)
     out = {"theta": thetas, "mass": np.array([r["mass"] for r in runs])}
     if model == "pde":
@@ -150,38 +151,41 @@ class BudgetExhausted(Exception):
     pass
 
 
-def fourdvar(model, obs, kind, index, budget):
+def fourdvar(model, obs, kind, index, budget, on_evaluation=None):
+    """MAP w oknie czasowym. Licznik obejmuje każde wywołanie modelu."""
+    if budget < 1:
+        raise ValueError("budżet musi być dodatni")
     z0 = np.log(to_theta(NOMINAL))
-    state = {"calls": 0, "best": None, "best_cost": np.inf}
+    bounds = np.log([BOUNDS[name] for name in NAMES]).T
+    calls = 0
+    best = None
 
     def fun(z):
-        if state["calls"] >= budget:
+        nonlocal calls, best
+        if calls >= budget:
             raise BudgetExhausted
-        state["calls"] += 1
-        run = forward_run(model, np.exp(z))
-        r = residuals(run["mass"], run["field"], obs, kind, index)
-        r = np.concatenate([np.where(np.isfinite(r), r, 1e6), (z - z0) / BACKGROUND_STD])
-        cost = float(r @ r)
-        if cost < state["best_cost"]:
-            state["best"], state["best_cost"] = np.array(z), cost
-        return r
+        theta = np.exp(z)
+        run = forward_run(model, theta)
+        calls += 1
+        data = residuals(run["mass"], run["field"], obs, kind, index)
+        residual = np.r_[data, (z - z0) / BACKGROUND_STD]
+        cost = float(residual @ residual)
+        if best is None or cost < best["cost"]:
+            best = {"theta": theta, "mass": run["mass"], "cost": cost}
+        if on_evaluation is not None:
+            on_evaluation(best, calls)
+        return residual
 
+    log_std = np.full(len(NAMES), np.nan)
+    converged = False
     try:
-        fit = least_squares(fun, z0, method="lm", x_scale="jac", max_nfev=100 * budget)
-        z, converged = fit.x, True
-        log_std = np.sqrt(np.clip(np.diag(np.linalg.pinv(fit.jac.T @ fit.jac)), 0.0, None))
+        fit = least_squares(fun, z0, bounds=bounds, method="trf", x_scale="jac")
+        converged = fit.success
+        if converged and not np.any(fit.active_mask):
+            log_std = np.sqrt(np.diag(np.linalg.pinv(fit.jac.T @ fit.jac)).clip(min=0))
     except BudgetExhausted:
-        z, converged = state["best"], False
-        log_std = np.full(len(NAMES), np.nan)
-    theta = np.exp(z)
-    return {
-        "theta": theta,
-        "log_std": log_std,
-        "mass": forward_run(model, theta)["mass"],
-        "cost": state["best_cost"],
-        "calls": state["calls"],
-        "converged": converged,
-    }
+        pass
+    return {**best, "calls": calls, "converged": converged, "log_std": log_std}
 
 
 def forecast_error(mass, truth_mass, direction):

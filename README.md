@@ -8,7 +8,7 @@ Model bazowy (1D, jednostki bezwymiarowe):
 \frac{\partial u}{\partial t} = D\,\partial_{xx} u + \rho\, u\left(1-\frac{u}{K}\right) - \beta\, R(x)\, U(t)\, u
 ```
 
-u to gęstość komórek guza, R(x) to pole wiązki (środek s, połowa szerokości r), U(t) to harmonogram frakcji (impulsy o całce 1), β to log-zabicie jednej frakcji. Mierzymy masę guza M(t) = ∫u dx, najmniejszą masę po leczeniu i czas do odrostu.
+u to gęstość komórek guza, R(x) to pole wiązki (środek s, połowa szerokości r), U(t) to harmonogram frakcji (impulsy o całce 1), β to log-zabicie jednej frakcji. Mierzymy masę guza M(t) = ∫u dx, najmniejszą masę w obserwowanym przebiegu i czas do odrostu.
 
 **Plan tydzień po tygodniu: [PLANS.md](PLANS.md).** Zadania są w [issue](https://github.com/Redy144/off-target/issues), pogrupowane w kamienie milowe według prezentacji, i na [tablicy projektu](https://github.com/users/Redy144/projects/2) z polami „Tydzień” i „Kto”.
 
@@ -67,7 +67,7 @@ Wszystkie są w `pyproject.toml`; najważniejsze według zadań:
 | 2. Solvery | numpy, scipy |
 | 3. Surogat ODE, sieć rezerwuarowa | scipy, reservoirpy |
 | 4. SA | SALib |
-| 5. DA | pymc (ABC przez `pm.Simulator` i SMC), scipy (Levenberg-Marquardt) |
+| 5. DA | NumPy (ABC z odrzucaniem), SciPy (cykliczne 3D-Var i ograniczone 4D-Var) |
 | 6. NODE, UDE | torch, torchdiffeq |
 | 7–8. PINN, SuperNet | torch |
 | Analiza i dodatki | pandas, openpyxl, scikit-learn, shap, pykan, tabpfn, matplotlib |
@@ -79,7 +79,7 @@ Wszystkie są w `pyproject.toml`; najważniejsze według zadań:
 - **Jeden format danych:** `.npz` z polami `x`, `t`, `u`, `params`, `schedule` (`data.save_run` i `data.load_run`).
 - **Logika w `src/`, notatniki tylko ją wywołują i rysują.** Nowa funkcja w `src/` dostaje test w `tests/`.
 - **Zbiór testowy zawsze ma harmonogramy dawek i plany wiązki spoza treningu.**
-- **Jednostki bezwymiarowe:** czas w 1/ρ, długość w √(D/ρ), gęstość w K. Bazowo D = ρ = K = 1. Dawka: β = α·d + β_LQ·d², dla 2 Gy ≈ 0,12 na frakcję. Tabela przeliczeń na mm i dni powstanie w issue #10.
+- **Jednostki bezwymiarowe:** czas w 1/ρ, długość w √(D/ρ), gęstość w K. Bazowo D = ρ = K = 1. Dawka: β = α·d + β_LQ·d², dla 2 Gy ≈ 0,12 na frakcję. Przeliczenia na mm i dni są w raporcie i w module `units.py`.
 - Komentarze, opisy i notatniki po polsku.
 
 ## Podział ról

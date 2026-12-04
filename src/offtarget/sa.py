@@ -99,6 +99,7 @@ def scalars(inside, outside):
         "M_min": min_mass(TIMES, mass)[0],
         "t_regrowth": float(regrowth) if np.isfinite(regrowth) else T_END,
         "regrew": bool(np.isfinite(regrowth)),
+        "responded": bool(mass.min() < mass[0]),
         "outside_T": float(outside[-1] / mass[-1]),
     }
 
@@ -116,7 +117,7 @@ def run(model, X_samples, names=NAMES, fixed=None, n_jobs=-1):
         "M_in": np.array([r[0] for r in rows]),
         "M_out": np.array([r[1] for r in rows]),
     }
-    for key in (*SCALARS, "regrew"):
+    for key in (*SCALARS, "regrew", "responded"):
         out[key] = np.array([r[2][key] for r in rows])
     return out
 

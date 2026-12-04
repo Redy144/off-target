@@ -1,7 +1,7 @@
 model,wersja,ustalone,blad_L2_M_vs_bazowy,blad_L2_M_vs_PDE,MAE_M_T_vs_bazowy,MAE_M_min_vs_bazowy,MAE_t_regrowth_vs_bazowy,MAE_outside_T_vs_bazowy
 pde,bazowy,-,0.0,0.0,0.0,0.0,0.0,0.0
 ode,bazowy,-,0.0,0.4314,0.0,0.0,0.0,0.0
-pde,simple,interval,0.027,0.027,0.2877,0.2159,0.1194,0.0082
-pde,simple_015,"s, interval",0.1234,0.1234,1.746,1.0924,0.4108,0.0199
-ode,simple,interval,0.0677,0.4339,0.4432,0.2023,0.2203,0.0032
-ode,simple_015,"D, interval",0.2072,0.3924,1.9308,0.7368,0.7463,0.0147
+pde,simple,interval,0.027,0.027,0.2877,0.2159,0.1463,0.0082
+pde,simple_015,interval,0.027,0.027,0.2877,0.2159,0.1463,0.0082
+ode,simple,-,0.0,0.4314,0.0,0.0,0.0,0.0
+ode,simple_015,interval,0.0677,0.4339,0.4432,0.2023,0.2666,0.0032

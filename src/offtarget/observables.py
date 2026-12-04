@@ -45,6 +45,8 @@ def time_to_regrowth(t: np.ndarray, M: np.ndarray, threshold: float | None = Non
     """Pierwsza chwila po minimum masy, w której M wraca do progu (domyślnie M(0)); NaN, gdy nie wraca."""
     threshold = M[0] if threshold is None else threshold
     i = int(np.argmin(M))
+    if M[i] >= threshold:
+        return float("nan")
     after = np.flatnonzero(M[i:] >= threshold)
     return float(t[i + after[0]]) if len(after) else float("nan")
 

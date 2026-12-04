@@ -52,7 +52,7 @@ def test_pod_galerkin_converges_to_pde_mass_and_field():
 
     basis = fit_pod(U_pde, x, max_modes=16)
 
-    a2, uh2 = simulate_pod_galerkin(u0, basis, p, sched, t, k=2)
+    a2, _ = simulate_pod_galerkin(u0, basis, p, sched, t, k=2)
     a15, uh15 = simulate_pod_galerkin(u0, basis, p, sched, t, k=15)
     M2 = basis.truncate(2).mass(a2)
     M15 = basis.truncate(15).mass(a15)
@@ -91,3 +91,17 @@ def test_pod_galerkin_pure_diffusion_matches_pde():
     M_pod = basis.mass(a_traj)
     M_pde = tumor_mass(U_pde, x)
     np.testing.assert_allclose(M_pod, M_pde, rtol=1e-3)
+
+
+def test_output_grid_does_not_change_segment_initial_state():
+    x, _ = grid(20., 50)
+    t = np.round(np.linspace(0., 3., 61), 10)
+    p = Params(beta=0.45, r=4., s=1.)
+    sc = Schedule(times=(1.03, 1.48))
+    u0 = initial_condition(x, radius=2.)
+    basis = fit_pod(simulate(p, sc, x, t, u0=u0, method="cn"), x, max_modes=10)
+    edges = [tf + offset for tf in sc.times for offset in (-5 * sc.width, 5 * sc.width)]
+    dense_t = np.union1d(t, edges)
+    _, original = simulate_pod_galerkin(u0, basis, p, sc, t, k=8)
+    _, dense = simulate_pod_galerkin(u0, basis, p, sc, dense_t, k=8)
+    np.testing.assert_allclose(original, dense[np.searchsorted(dense_t, t)], atol=1e-10)

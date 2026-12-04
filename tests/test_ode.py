@@ -113,3 +113,14 @@ def test_ode2_uncoupled_margin_survives_huge_dose(dose):
     assert np.all(mi >= 0.0) and np.all(mo >= 0.0)
     assert mi[-1] < 1e-6
     assert mo[-1] > 20.0  # margines poza wiązką odrasta logistycznie
+
+
+def test_single_fraction_near_output_time_is_counted_once():
+    from offtarget.ode import ODE2Params, simulate_ode2
+
+    t = np.array([0., 0.3, 0.6])
+    sc = Schedule(times=(0.1 + 0.2,))
+    one = simulate_ode1(1., ODE1Params(rho=0., beta=1.), sc, t, dose="jump")
+    two, _ = simulate_ode2(1., 0., ODE2Params(rho=0., beta=1., gamma=0.), sc, t, dose="jump")
+    for result in (one, two):
+        np.testing.assert_allclose(result, [1., 1., np.exp(-1)])

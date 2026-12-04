@@ -2,8 +2,8 @@
 
 params i schedule są zapisane jako JSON, żeby plik dało się odczytać bez tego pakietu.
 """
-from collections.abc import Sequence
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
