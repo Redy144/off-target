@@ -35,7 +35,6 @@ def test_run_shapes_and_mass_split(model):
 
 @pytest.mark.parametrize("model", sa.MODELS)
 def test_simple_model_with_nominal_inputs_matches_base(model):
-    p = sa.problem()
     full = np.array([[np.log(sa.NOMINAL["D"]), np.log(sa.NOMINAL["rho"]), 0.8, 10.0, 2.0, 9.0, 0.45]])
     base = sa.run(model, full, n_jobs=1)
     simple = sa.run(model, full[:, [1, 2, 3, 4]], names=["rho", "beta", "r", "s"], n_jobs=1)
