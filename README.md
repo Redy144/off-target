@@ -45,6 +45,7 @@ src/offtarget/        kod wspólny dla wszystkich zadań
   observables.py      masa guza, fronty, najmniejsza masa, czas do odrostu, pokrycie η
   units.py            jednostki fizyczne a jednostki modelu, zakresy parametrów z literatury, harmonogram kliniczny
   pinn.py             PINN dla modelu z terapią (zmienna w = log u)
+  ude.py              NODE i UDE dla masy w polu i poza polem, sama DA na ODE₂ (zadanie 6)
   data.py             zapis i odczyt .npz
   reproduce.py        komenda `uv run reproduce`
 notebooks/            notatniki Jupytera, nazwy zadN_KK_opis.ipynb, uruchamiane w kolejności nazw

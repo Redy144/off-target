@@ -1,0 +1,41 @@
+model,miara,harmonogramy,okno,mediana,maks.
+"ODE₂, prawdziwe parametry",M,uczące,w oknie,0.2480,0.3884
+"ODE₂, prawdziwe parametry",M,uczące,poza oknem,0.3563,0.4912
+"ODE₂, prawdziwe parametry",M,testowe,w oknie,0.3197,0.4851
+"ODE₂, prawdziwe parametry",M,testowe,poza oknem,0.3608,0.4302
+"ODE₂, prawdziwe parametry",M_in i M_out,uczące,w oknie,0.6559,0.6986
+"ODE₂, prawdziwe parametry",M_in i M_out,uczące,poza oknem,0.7723,0.8109
+"ODE₂, prawdziwe parametry",M_in i M_out,testowe,w oknie,0.6381,0.6809
+"ODE₂, prawdziwe parametry",M_in i M_out,testowe,poza oknem,0.7810,0.8158
+Sama DA (ODE₂),M,uczące,w oknie,0.1544,0.1908
+Sama DA (ODE₂),M,uczące,poza oknem,0.3928,0.4322
+Sama DA (ODE₂),M,testowe,w oknie,0.1553,0.2443
+Sama DA (ODE₂),M,testowe,poza oknem,0.3882,0.4215
+Sama DA (ODE₂),M_in i M_out,uczące,w oknie,0.2224,0.2672
+Sama DA (ODE₂),M_in i M_out,uczące,poza oknem,0.6122,0.6389
+Sama DA (ODE₂),M_in i M_out,testowe,w oknie,0.2240,0.2993
+Sama DA (ODE₂),M_in i M_out,testowe,poza oknem,0.6071,0.6724
+NODE,M,uczące,w oknie,0.0276,0.0633
+NODE,M,uczące,poza oknem,0.0279,0.0422
+NODE,M,testowe,w oknie,0.0505,0.1229
+NODE,M,testowe,poza oknem,0.0648,0.1138
+NODE,M_in i M_out,uczące,w oknie,0.0319,0.0648
+NODE,M_in i M_out,uczące,poza oknem,0.1640,0.2333
+NODE,M_in i M_out,testowe,w oknie,0.0697,0.1265
+NODE,M_in i M_out,testowe,poza oknem,0.1458,0.2872
+UDE na ODE₂ po DA,M,uczące,w oknie,0.0130,0.0324
+UDE na ODE₂ po DA,M,uczące,poza oknem,0.1909,0.2004
+UDE na ODE₂ po DA,M,testowe,w oknie,0.0739,0.1732
+UDE na ODE₂ po DA,M,testowe,poza oknem,0.1936,0.2157
+UDE na ODE₂ po DA,M_in i M_out,uczące,w oknie,0.0220,0.0490
+UDE na ODE₂ po DA,M_in i M_out,uczące,poza oknem,0.1809,0.2184
+UDE na ODE₂ po DA,M_in i M_out,testowe,w oknie,0.1280,0.4722
+UDE na ODE₂ po DA,M_in i M_out,testowe,poza oknem,0.2074,0.7091
+UDE z uczonymi parametrami,M,uczące,w oknie,0.0233,0.0555
+UDE z uczonymi parametrami,M,uczące,poza oknem,0.1936,0.2209
+UDE z uczonymi parametrami,M,testowe,w oknie,0.0600,0.1094
+UDE z uczonymi parametrami,M,testowe,poza oknem,0.1924,0.2749
+UDE z uczonymi parametrami,M_in i M_out,uczące,w oknie,0.0358,0.0783
+UDE z uczonymi parametrami,M_in i M_out,uczące,poza oknem,0.2228,0.2798
+UDE z uczonymi parametrami,M_in i M_out,testowe,w oknie,0.0872,0.1667
+UDE z uczonymi parametrami,M_in i M_out,testowe,poza oknem,0.2319,0.3853
