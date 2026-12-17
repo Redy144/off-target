@@ -140,7 +140,7 @@ Na razie syntetyczne: z naszego solvera, w kilku chwilach i z szumem, tak jak ko
 | 6.11 | 2. Solvery i rozdzielczości, skrajne parametry, warunki brzegowe, uproszczenia członów | zrobione: dwa solvery, dwa modele dawki, tabela błąd a czas, scenariusze (niżej); warunki brzegowe, skrajne parametry, uproszczenia członów, mapa niedopasowania i generator danych mają kod, testy i wyniki w `results/` (notatniki `zad2_02_warunki`–`zad2_06_mapa`) |
 | 20.11 | 3. Surogat ODE dla masy guza i sieć rezerwuarowa | zrobione: ODE_1, ODE_2 z ręcznym doborem parametrów, ESN i opcjonalnie POD–Galerkin (niżej) |
 | 4.12 | 4. Analiza wrażliwości (Morris, Sobol), modele uproszczone; 5. asymilacja danych (ABC, 3D-Var, 4D-Var) | obliczenia wykonane, wyniki poniżej |
-| 18.12 | 6. NODE i UDE na modelu ODE | do zrobienia |
+| 18.12 | 6. NODE i UDE na modelu ODE | zrobione: NODE, UDE na ODE₂ (dwa warianty) i sama DA na tych samych danych (niżej) |
 | 15.01 | 7–8. PINN, supermodel z modeli ODE, SuperNet z PINN-ów, porównanie wszystkich modeli | w toku: PINN z terapią odtwarza trzy scenariusze z błędem 1–3% (niżej) |
 
 ## Wyniki: Zadanie 2
@@ -253,6 +253,42 @@ W pomiarze z pięcioma obserwacjami i limitem 8 sekund otrzymaliśmy następują
 | ODE₂, masa | w tył | 30,25% | 131,82% | 45,43% |
 
 Przy pomiarach pola 4D-Var najlepiej odtworzył przeszłość i przyszłość w tym scenariuszu. W cyklicznym 3D-Var prognostyczna korekta ostatniego stanu pomaga w przód, ale rekonstrukcja wcześniejszych chwil opiera się wyłącznie na końcowym oszacowaniu parametrów. Przy samej masie i ODE₂ żadna z metod nie usunęła błędu surogatu. Pełne wyniki dla wszystkich okien i budżetów zawiera tabela `zad5_05_czas.csv`.
+
+## Wyniki zadania 6
+
+Kod: `src/offtarget/ude.py`, testy `tests/test_ude.py`, notatniki `zad6_01_dane`–`zad6_04_porownanie` (#37–#40).
+
+**Dane** (#37). Pacjent z zadania 5 (D = 1,5, ρ = 1,2, β = 0,8, R₀ = 5, pole r = 6, s = 4) leczony według 32 harmonogramów uczących z generatora #15 (regularne, 6–12 frakcji) i 12 testowych spoza ich zakresu (gęste, rzadkie, blokowe z przerwą). Obserwujemy masę w polu M_in = ∫R·u dx i poza polem M_out co 0,25 z szumem 5%. Uczymy się na t ≤ 6, a (6, 10] służy do oceny prognozy poza oknem. W PDE pole zarasta najwyżej do ok. 12 (szerokość 2r = 12), a M_out rośnie prawie liniowo z biegiem frontu. ODE₂ ma jedną pojemność K_eff = 30 dla całej masy, więc nie odtwarza żadnej z tych rzeczy.
+
+**Modele.** Wszystkie liczą w logarytmach mas y = (log M_in, log M_out); dawka daje wtedy człon liniowy −β·U(t). Całkowanie RK4 ze stałym krokiem 0,0125 (`torchdiffeq`), żeby nie przeskoczyć impulsów o szerokości 0,05.
+
+- **Sama DA:** MAP dla (D, ρ, β, R₀) w ODE₂ na wszystkich harmonogramach uczących naraz, z tłem z zadania 5.
+- **NODE** (#38): dy/dt = NN(y, U(t)), sieć 3 → 32 → 32 → 2.
+- **UDE** (#39): dy/dt = ODE₂(y, U(t); D, ρ, β) + NN(y). Sieć nie widzi dawki i startuje od zera, więc UDE zaczyna jako ODE₂. Dwa warianty: parametry ustalone z DA (uczy się tylko sieć) oraz parametry uczone razem z siecią.
+
+**Porównanie** (#40): mediana względnego błędu L2 po harmonogramach testowych. Pełna tabela, z harmonogramami uczącymi i maksimami: `zad6_04_porownanie.csv`. Błąd pary (M_in, M_out) liczymy obok błędu sumy, bo w sumie błędy obu przedziałów mogą się znosić.
+
+| Model | M, w oknie | M, poza oknem | (M_in, M_out), w oknie | (M_in, M_out), poza oknem |
+| --- | ---: | ---: | ---: | ---: |
+| ODE₂, prawdziwe parametry | 32,0% | 36,1% | 63,8% | 78,1% |
+| Sama DA (ODE₂) | 15,5% | 38,8% | 22,4% | 60,7% |
+| NODE | 5,1% | 6,5% | 7,0% | 14,6% |
+| UDE na ODE₂ po DA | 7,4% | 19,4% | 12,8% | 20,7% |
+| UDE z uczonymi parametrami | 6,0% | 19,2% | 8,7% | 23,2% |
+
+| Parametr | Prawda | Sama DA | UDE z uczonymi parametrami |
+| --- | ---: | ---: | ---: |
+| D | 1,5 | 0,30 (dolna granica) | 0,56 |
+| ρ | 1,2 | 0,70 | 0,94 |
+| β | 0,8 | 0,93 | 0,84 |
+
+- Sama DA obniża błąd w oknie, naginając parametry. Poza oknem jest gorsza niż ODE₂ z prawdziwymi parametrami, bo parametry dopasowane do okna nie przenoszą się na odrost.
+- Wszystkie modele z siecią usuwają większość błędu w oknie. Poza oknem najlepiej wypada NODE. UDE nie ekstrapoluje lepiej, bo część mechanistyczna myli się najbardziej właśnie tam: K_eff = 30 hamuje wzrost, a człon wymiany zasila pole proporcjonalnie do całej masy poza polem. Sieć uczona na stanach z t ≤ 6 nie wie, jak to poprawiać dalej. Przewaga UDE w ekstrapolacji (Rackauckas i in. 2020) zakłada poprawną znaną część modelu.
+- Identyfikowalność: UDE odzyskuje β i lepiej niż DA szacuje ρ, ale nie D, które w ODE₂ działa tylko przez wymianę, a tę może przejąć sieć (por. Philipps i in. 2025). Interpretacja własna: β zostaje identyfikowalne, bo sieć nie widzi dawki i nie odtworzy skoków w chwilach frakcji.
+- Najtrudniejsze są harmonogramy rzadkie: pole zarasta jeszcze w oknie do stanów, których prawie nie ma w danych uczących (UDE na ODE₂ po DA: na dwóch z czterech rzadkich 64–71% błędu pary mas poza oknem, NODE na wszystkich rzadkich 23–29%).
+- Ograniczenia: jeden pacjent, jedna realizacja szumu, jedno ziarno na model. 32 harmonogramy po 25 obserwacji w oknie to dużo więcej danych niż w zadaniu 5, co sprzyja NODE; zależności od liczby harmonogramów nie sprawdzaliśmy. Obserwujemy obie masy, a w zadaniu 5 tylko sumę.
+
+![NODE, UDE i sama DA na harmonogramie uczącym i testowych](../results/figures/zad6_04_trajektorie.png)
 
 ## Wyniki wstępne: Zadanie 7
 

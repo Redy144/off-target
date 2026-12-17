@@ -1,0 +1,5 @@
+,prawda,start (nominalne),sama DA,UDE z uczonymi parametrami
+D,1.5,0.949,0.3,0.556
+rho,1.2,1.0,0.704,0.935
+beta,0.8,1.15,0.93,0.843
+log(M_in(0) / M_out(0)),0.82,,0.798,0.556
