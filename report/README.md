@@ -290,6 +290,39 @@ Kod: `src/offtarget/ude.py`, testy `tests/test_ude.py`, notatniki `zad6_01_dane`
 
 ![NODE, UDE i sama DA na harmonogramie uczącym i testowych](../results/figures/zad6_04_trajektorie.png)
 
+### UDE/PDE po asymilacji PDE_simple
+
+W [notatniku 6.5](../notebooks/zad6_05_ude_pde.ipynb) sprawdzamy, czy lokalna poprawka wzrostu
+pomaga przewidzieć odrost guza. Wracamy do zadania 5. Znamy harmonogram i plan wiązki.
+4D-Var szacuje D, ρ, β i R₀ z zaszumionych migawek gęstości do t = 3. Zamrażamy te parametry.
+Na tych samych migawkach uczymy sieć, która dodaje do równania składnik u(1 − u/K) g(u/K).
+Sieć startuje z zerową poprawką, a |g| ≤ ρ/4. [Kod modelu](../src/offtarget/ude_pde.py)
+i [testy](../tests/test_ude_pde.py) obejmują zgodność startu z solverem zadania 5 oraz gradient przez solver.
+
+Porównujemy mediany względnego błędu L2 na czystych danych dla 3 < t ≤ 10.
+Dla każdego n mamy 10 realizacji szumu (ziarna 2026–2035), jednego pacjenta i stałą inicjalizację sieci.
+Ostatnia kolumna podaje, w ilu parach UDE/PDE zmniejsza błąd prognozy.
+
+| Migawki | Masa po 4D-Var | Masa UDE/PDE | Pole po 4D-Var | Pole UDE/PDE | Poprawa masy / pola |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 2,89% | 3,51% | 3,95% | 4,54% | 6 / 4 |
+| 5 | 2,01% | 2,58% | 3,09% | 3,83% | 3 / 3 |
+| 10 | 1,26% | 1,49% | 2,42% | 2,39% | 2 / 3 |
+
+Dla pięciu migawek z zadania 5 (ziarno 2026) RMSE na pomiarach spada z 0,05129 do 0,05119,
+a błąd prognozy masy rośnie z 1,33% do 2,77% i pola z 1,91% do 3,74%.
+W [30 porównaniach](../results/tables/zad6_05_ude_pde.csv) sieć zawsze lepiej odtwarza obserwacje,
+ale rzadziej poprawia prognozę. W tym doświadczeniu generator i PDE_simple mają tę samą dynamikę.
+Poprawka może więc kompensować szum lub błąd szacowania parametrów.
+
+Dopasowanie z pięciu migawek i ziarna 2026 przenosimy bez dalszego uczenia na
+[12 nowych planów](../results/tables/zad6_05_ude_pde_plany.csv) z inną geometrią wiązki
+i harmonogramem. Na wszystkich 12 planach oba błędy są mniejsze przy samej asymilacji.
+Mediana błędu masy wynosi 2,01% dla PDE_simple po 4D-Var i 4,14% dla UDE/PDE,
+a pola odpowiednio 2,40% i 4,99%. Wynik dotyczy tej poprawki i tego pacjenta.
+
+![Błędy prognozy masy i pola](../results/figures/zad6_05_ude_pde.png)
+
 ## Wyniki wstępne: Zadanie 7
 
 **PINN z terapią** (`src/offtarget/pinn.py`, notatnik `zad7_01_pinn_terapia`, issue #24). Sieć uczy się w = log(u/K) z samej reszty

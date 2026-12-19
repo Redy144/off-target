@@ -46,6 +46,7 @@ src/offtarget/        kod wspólny dla wszystkich zadań
   units.py            jednostki fizyczne a jednostki modelu, zakresy parametrów z literatury, harmonogram kliniczny
   pinn.py             PINN dla modelu z terapią (zmienna w = log u)
   ude.py              NODE i UDE dla masy w polu i poza polem, sama DA na ODE₂ (zadanie 6)
+  ude_pde.py          UDE/PDE po 4D-Var, prognoza masy i pola gęstości (zadanie 6.5)
   data.py             zapis i odczyt .npz
   reproduce.py        komenda `uv run reproduce`
 notebooks/            notatniki Jupytera, nazwy zadN_KK_opis.ipynb, uruchamiane w kolejności nazw
